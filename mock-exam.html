@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mock Exam — Forces in Action</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #07000f;
+      --card: #100820;
+      --card2: #160b2e;
+      --purple: #a855f7;
+      --purple-dim: #7c3aed;
+      --cyan: #22d3ee;
+      --pink: #ec4899;
+      --green: #34d399;
+      --yellow: #fbbf24;
+      --red: #f87171;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --border: rgba(168, 85, 247, 0.25);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── TOP BAR ── */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.75rem 1.5rem;
+      background: rgba(16, 8, 32, 0.95);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-left { display: flex; align-items: center; gap: 1rem; }
+
+    .back-link {
+      color: var(--cyan);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      transition: opacity 0.2s;
+    }
+    .back-link:hover { opacity: 0.7; }
+
+    .topbar h1 {
+      font-size: 1rem;
+      font-weight: 800;
+      background: linear-gradient(90deg, var(--purple), var(--cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .timer-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(168, 85, 247, 0.12);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.4rem 0.9rem;
+    }
+    .timer-label { font-size: 0.75rem; color: var(--muted); font-weight: 600; }
+    .timer-display {
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: var(--cyan);
+      letter-spacing: 0.05em;
+      font-variant-numeric: tabular-nums;
+    }
+    .timer-icon { font-size: 1rem; }
+
+    /* ── INTRO SCREEN ── */
+    #intro-screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: calc(100vh - 56px);
+      padding: 2rem;
+      text-align: center;
+    }
+
+    .intro-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 3rem 2.5rem;
+      max-width: 600px;
+      width: 100%;
+      box-shadow: 0 0 60px rgba(168, 85, 247, 0.15);
+    }
+
+    .intro-badge {
+      display: inline-block;
+      background: rgba(168, 85, 247, 0.15);
+      border: 1px solid rgba(168, 85, 247, 0.4);
+      color: var(--purple);
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 0.3rem 0.8rem;
+      border-radius: 20px;
+      margin-bottom: 1.5rem;
+    }
+
+    .intro-card h2 {
+      font-size: 2rem;
+      font-weight: 900;
+      margin-bottom: 0.5rem;
+      background: linear-gradient(135deg, var(--purple), var(--cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .intro-meta {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 2rem;
+    }
+
+    .intro-info {
+      background: rgba(34, 211, 238, 0.07);
+      border: 1px solid rgba(34, 211, 238, 0.2);
+      border-radius: 12px;
+      padding: 1.2rem 1.5rem;
+      margin-bottom: 1.5rem;
+      text-align: left;
+    }
+
+    .intro-info p {
+      font-size: 0.9rem;
+      line-height: 1.7;
+      color: var(--text);
+    }
+
+    .intro-tip {
+      background: rgba(251, 191, 36, 0.08);
+      border: 1px solid rgba(251, 191, 36, 0.25);
+      border-radius: 12px;
+      padding: 1rem 1.5rem;
+      margin-bottom: 2rem;
+      text-align: left;
+    }
+
+    .intro-tip p {
+      font-size: 0.88rem;
+      color: var(--yellow);
+    }
+
+    .intro-tip strong { font-weight: 800; }
+
+    .btn-start {
+      background: linear-gradient(135deg, var(--purple-dim), var(--purple));
+      color: #fff;
+      border: none;
+      padding: 1rem 3rem;
+      font-family: 'Nunito', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 800;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 4px 20px rgba(168, 85, 247, 0.35);
+    }
+    .btn-start:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(168, 85, 247, 0.5);
+    }
+
+    /* ── EXAM SCREEN ── */
+    #exam-screen {
+      display: none;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 4rem;
+    }
+
+    .exam-header-block {
+      text-align: center;
+      margin-bottom: 2.5rem;
+      padding-bottom: 2rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .exam-header-block h2 {
+      font-size: 1.6rem;
+      font-weight: 900;
+      color: var(--text);
+      margin-bottom: 0.3rem;
+    }
+
+    .exam-header-block p {
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    /* ── QUESTION CARDS ── */
+    .question-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.75rem;
+      margin-bottom: 1.75rem;
+      position: relative;
+      transition: border-color 0.3s;
+    }
+
+    .question-card.reviewed {
+      border-color: rgba(52, 211, 153, 0.4);
+    }
+
+    .q-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .q-number {
+      background: linear-gradient(135deg, var(--purple-dim), var(--purple));
+      color: #fff;
+      font-size: 0.85rem;
+      font-weight: 900;
+      padding: 0.3rem 0.7rem;
+      border-radius: 8px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .q-title {
+      font-size: 1rem;
+      font-weight: 700;
+      line-height: 1.5;
+      color: var(--text);
+    }
+
+    .q-marks {
+      margin-left: auto;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--cyan);
+      white-space: nowrap;
+      padding: 0.25rem 0.6rem;
+      background: rgba(34, 211, 238, 0.1);
+      border: 1px solid rgba(34, 211, 238, 0.25);
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+
+    /* ── MATCHING TABLE ── */
+    .match-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .match-table tr:not(:last-child) td {
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .match-table td {
+      padding: 0.65rem 0.5rem;
+      vertical-align: middle;
+    }
+
+    .force-label {
+      font-weight: 700;
+      color: var(--purple);
+      font-size: 0.95rem;
+      width: 160px;
+    }
+
+    .match-select {
+      width: 100%;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(168, 85, 247, 0.3);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.85rem;
+      padding: 0.5rem 0.75rem;
+      cursor: pointer;
+      transition: border-color 0.2s;
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23a855f7' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.75rem center;
+      padding-right: 2rem;
+    }
+
+    .match-select:focus {
+      outline: none;
+      border-color: var(--purple);
+    }
+
+    .match-select option {
+      background: #1a0a35;
+      color: var(--text);
+    }
+
+    .match-feedback {
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding-left: 0.5rem;
+      width: 28px;
+    }
+
+    /* ── TEXT AREAS ── */
+    .q-textarea {
+      width: 100%;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(168, 85, 247, 0.25);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.9rem;
+      padding: 0.8rem 1rem;
+      resize: vertical;
+      min-height: 100px;
+      transition: border-color 0.2s;
+    }
+    .q-textarea:focus {
+      outline: none;
+      border-color: var(--purple);
+    }
+
+    /* ── COLUMNS FOR Q2 ── */
+    .three-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 1rem;
+      margin-top: 0.75rem;
+    }
+
+    .col-label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 0.4rem;
+      color: var(--cyan);
+    }
+
+    /* ── NUMBER INPUT ── */
+    .calc-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin: 0.5rem 0;
+    }
+
+    .calc-label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+      flex-shrink: 0;
+    }
+
+    .num-input {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(168, 85, 247, 0.3);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: 'Nunito', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      padding: 0.45rem 0.85rem;
+      width: 120px;
+      text-align: center;
+      transition: border-color 0.2s;
+    }
+    .num-input:focus { outline: none; border-color: var(--purple); }
+
+    .unit-label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .check-btn {
+      background: rgba(34, 211, 238, 0.12);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      color: var(--cyan);
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 0.4rem 0.9rem;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .check-btn:hover { background: rgba(34, 211, 238, 0.2); }
+
+    .calc-result {
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    /* ── FORCE DIAGRAM (Q3) ── */
+    .fbd-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 1.5rem;
+      background: rgba(255,255,255,0.03);
+      border: 1px dashed rgba(168,85,247,0.3);
+      border-radius: 12px;
+      margin: 0.75rem 0;
+      gap: 0.5rem;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .fbd-hidden { display: none; }
+
+    .fbd-diagram {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+      padding: 1rem 2rem;
+    }
+
+    .fbd-arrow-up {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.2rem;
+    }
+
+    .fbd-arrow-label-up {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--green);
+    }
+
+    .arrow-shaft-up {
+      width: 3px;
+      height: 50px;
+      background: var(--green);
+      position: relative;
+    }
+
+    .arrow-head-up {
+      width: 0;
+      height: 0;
+      border-left: 7px solid transparent;
+      border-right: 7px solid transparent;
+      border-bottom: 14px solid var(--green);
+    }
+
+    .fbd-box {
+      width: 90px;
+      height: 50px;
+      border: 3px solid var(--purple);
+      background: rgba(168, 85, 247, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--purple);
+      border-radius: 6px;
+    }
+
+    .fbd-arrow-down {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.2rem;
+    }
+
+    .arrow-head-down {
+      width: 0;
+      height: 0;
+      border-left: 7px solid transparent;
+      border-right: 7px solid transparent;
+      border-top: 14px solid var(--pink);
+    }
+
+    .arrow-shaft-down {
+      width: 3px;
+      height: 50px;
+      background: var(--pink);
+    }
+
+    .fbd-arrow-label-down {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--pink);
+    }
+
+    .fbd-explanation {
+      background: rgba(52, 211, 153, 0.07);
+      border: 1px solid rgba(52, 211, 153, 0.25);
+      border-radius: 10px;
+      padding: 0.9rem 1.1rem;
+      margin-top: 0.75rem;
+      font-size: 0.88rem;
+      line-height: 1.6;
+      color: var(--text);
+    }
+
+    .fbd-explanation strong { color: var(--green); }
+
+    /* ── AIRPLANE DIAGRAM (Q4) ── */
+    .plane-diagram {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(168,85,247,0.2);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin: 0.75rem 0;
+      position: relative;
+      min-height: 180px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .plane-inner {
+      display: grid;
+      grid-template-columns: 1fr 80px 1fr;
+      grid-template-rows: 1fr 60px 1fr;
+      width: 300px;
+      height: 180px;
+      align-items: center;
+      justify-items: center;
+      gap: 0;
+    }
+
+    .plane-cell { display: flex; align-items: center; justify-content: center; }
+
+    .force-arrow-left {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      justify-content: flex-end;
+    }
+    .force-arrow-right {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      justify-content: flex-start;
+    }
+
+    .arr-shaft-h {
+      height: 3px;
+      width: 60px;
+    }
+    .arr-head-right {
+      width: 0;
+      height: 0;
+      border-top: 7px solid transparent;
+      border-bottom: 7px solid transparent;
+    }
+    .arr-head-left {
+      width: 0;
+      height: 0;
+      border-top: 7px solid transparent;
+      border-bottom: 7px solid transparent;
+    }
+
+    .plane-emoji {
+      font-size: 2.5rem;
+      filter: drop-shadow(0 0 8px rgba(168,85,247,0.5));
+    }
+
+    .force-label-diagram {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    /* ── SUBQUESTION PARTS ── */
+    .q-part {
+      margin-top: 1.25rem;
+    }
+
+    .q-part-label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--yellow);
+      margin-bottom: 0.5rem;
+    }
+
+    /* ── MODEL ANSWER ── */
+    .model-btn {
+      background: rgba(168, 85, 247, 0.1);
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      color: var(--purple);
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 0.45rem 1rem;
+      border-radius: 7px;
+      cursor: pointer;
+      margin-top: 0.6rem;
+      transition: background 0.2s;
+    }
+    .model-btn:hover { background: rgba(168, 85, 247, 0.2); }
+
+    .model-answer {
+      display: none;
+      background: rgba(22, 11, 46, 0.8);
+      border: 1px solid rgba(168, 85, 247, 0.3);
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+      margin-top: 0.6rem;
+      font-size: 0.87rem;
+      line-height: 1.7;
+      color: var(--text);
+    }
+
+    .model-answer.open { display: block; }
+
+    .model-answer strong { color: var(--cyan); font-weight: 800; }
+
+    .model-answer ul {
+      margin: 0.5rem 0 0.5rem 1.25rem;
+    }
+
+    .model-answer li {
+      margin-bottom: 0.3rem;
+    }
+
+    .model-answer-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--purple);
+      margin-bottom: 0.5rem;
+    }
+
+    /* ── RUBRIC ── */
+    .rubric {
+      display: none;
+      background: rgba(16,8,32,0.9);
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+      margin-top: 0.75rem;
+    }
+
+    .rubric.open { display: block; }
+
+    .rubric-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--yellow);
+      margin-bottom: 0.75rem;
+    }
+
+    .rubric-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .rubric-item input[type="checkbox"] {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border: 2px solid rgba(251,191,36,0.4);
+      border-radius: 4px;
+      cursor: pointer;
+      background: transparent;
+      flex-shrink: 0;
+      margin-top: 1px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .rubric-item input[type="checkbox"]:checked {
+      background: var(--yellow);
+      border-color: var(--yellow);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='10' viewBox='0 0 12 10'%3E%3Cpath d='M1 5l3.5 3.5L11 1' stroke='%23000' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: center;
+    }
+
+    .rubric-item label {
+      font-size: 0.85rem;
+      line-height: 1.4;
+      cursor: pointer;
+    }
+
+    .rubric-tally {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--yellow);
+      margin-top: 0.75rem;
+      padding-top: 0.6rem;
+      border-top: 1px solid rgba(251,191,36,0.15);
+    }
+
+    /* ── SUBMIT ROW ── */
+    .submit-row {
+      text-align: center;
+      margin-top: 2.5rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .btn-submit {
+      background: linear-gradient(135deg, #7c3aed, #ec4899);
+      color: #fff;
+      border: none;
+      padding: 1rem 3rem;
+      font-family: 'Nunito', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 800;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 4px 20px rgba(236, 72, 153, 0.3);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .btn-submit:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(236, 72, 153, 0.45);
+    }
+
+    /* ── RESULTS ── */
+    #results-screen {
+      display: none;
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 3rem 1.5rem 4rem;
+    }
+
+    .results-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2.5rem;
+      box-shadow: 0 0 60px rgba(168, 85, 247, 0.15);
+    }
+
+    .results-title {
+      text-align: center;
+      font-size: 1.75rem;
+      font-weight: 900;
+      margin-bottom: 0.5rem;
+      background: linear-gradient(135deg, var(--purple), var(--pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .results-subtitle {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin-bottom: 2rem;
+    }
+
+    .score-box {
+      text-align: center;
+      background: rgba(168, 85, 247, 0.1);
+      border: 1px solid rgba(168, 85, 247, 0.3);
+      border-radius: 16px;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .score-label { font-size: 0.82rem; color: var(--muted); font-weight: 700; margin-bottom: 0.3rem; }
+    .score-number {
+      font-size: 3.5rem;
+      font-weight: 900;
+      color: var(--cyan);
+      line-height: 1;
+    }
+    .score-total { font-size: 1rem; color: var(--muted); margin-top: 0.25rem; }
+    .score-note { font-size: 0.8rem; color: var(--muted); margin-top: 0.5rem; font-style: italic; }
+
+    .q-review-list {
+      list-style: none;
+      margin-bottom: 2rem;
+    }
+
+    .q-review-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.65rem 0;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      font-size: 0.88rem;
+    }
+
+    .q-review-item:last-child { border-bottom: none; }
+
+    .q-review-name { font-weight: 700; }
+
+    .badge-reviewed {
+      background: rgba(52, 211, 153, 0.15);
+      color: var(--green);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      padding: 0.2rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .badge-needs {
+      background: rgba(251, 191, 36, 0.1);
+      color: var(--yellow);
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      padding: 0.2rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .encourage-box {
+      background: rgba(52, 211, 153, 0.07);
+      border: 1px solid rgba(52, 211, 153, 0.25);
+      border-radius: 12px;
+      padding: 1.25rem;
+      text-align: center;
+      margin-bottom: 1.75rem;
+    }
+
+    .encourage-box p {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--green);
+      line-height: 1.6;
+    }
+
+    .btn-back-hub {
+      display: block;
+      width: 100%;
+      background: linear-gradient(135deg, var(--purple-dim), var(--purple));
+      color: #fff;
+      border: none;
+      padding: 0.95rem;
+      font-family: 'Nunito', sans-serif;
+      font-size: 1rem;
+      font-weight: 800;
+      border-radius: 12px;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      transition: opacity 0.2s;
+    }
+    .btn-back-hub:hover { opacity: 0.85; }
+
+    /* ── DIVIDER ── */
+    .section-divider {
+      border: none;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      margin: 0.25rem 0 1rem;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 600px) {
+      .three-col { grid-template-columns: 1fr; }
+      .topbar h1 { font-size: 0.82rem; }
+      .plane-inner { width: 260px; }
+      .arr-shaft-h { width: 40px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════
+     TOP BAR
+════════════════════════════════════════════ -->
+<div class="topbar">
+  <div class="topbar-left">
+    <a href="index.html" class="back-link">&#8592; Back</a>
+    <h1>Mock Exam — Forces in Action</h1>
+  </div>
+  <div class="timer-wrap">
+    <span class="timer-icon">&#9200;</span>
+    <span class="timer-label">Time</span>
+    <span class="timer-display" id="timer">00:00</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     INTRO SCREEN
+════════════════════════════════════════════ -->
+<div id="intro-screen">
+  <div class="intro-card">
+    <div class="intro-badge">Year 7 Science</div>
+    <h2>Forces in Action</h2>
+    <p class="intro-meta">Mock Exam &nbsp;|&nbsp; 6 Questions &nbsp;|&nbsp; 22 Marks &nbsp;|&nbsp; ~43 Minutes</p>
+
+    <div class="intro-info">
+      <p>This mock exam mirrors your real exam. Work through all 6 questions carefully and give each answer your full effort. Use the model answers only <em>after</em> you have written your own response.</p>
+    </div>
+
+    <div class="intro-tip">
+      <p><strong>&#128161; Tip:</strong> Read all questions before you start writing. For calculation questions, double-check your net force arithmetic and always include the direction.</p>
+    </div>
+
+    <button class="btn-start" onclick="startExam()">Start Exam &#9658;</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     EXAM SCREEN
+════════════════════════════════════════════ -->
+<div id="exam-screen">
+  <div class="exam-header-block">
+    <h2>Forces in Action — Mock Exam</h2>
+    <p>Answer all questions. Model answers are available after you write your own response.</p>
+  </div>
+
+  <!-- ── Q1: MATCHING ── -->
+  <div class="question-card" id="card-q1">
+    <div class="q-header">
+      <span class="q-number">Q1</span>
+      <span class="q-title">Match each force to its correct definition.</span>
+      <span class="q-marks">3 marks</span>
+    </div>
+    <table class="match-table" id="match-table">
+      <tbody id="match-rows"></tbody>
+    </table>
+    <div style="margin-top:0.8rem; display:flex; align-items:center; gap:0.75rem;">
+      <button class="check-btn" onclick="checkMatching()">Check Answers</button>
+      <span id="match-score" style="font-size:0.85rem; font-weight:700; color:var(--cyan);"></span>
+    </div>
+  </div>
+
+  <!-- ── Q2: SHORT ANSWER ── -->
+  <div class="question-card" id="card-q2">
+    <div class="q-header">
+      <span class="q-number">Q2</span>
+      <span class="q-title">Identify the properties of direct (contact) forces and indirect (non-contact) forces, and identify properties both share.</span>
+      <span class="q-marks">4 marks</span>
+    </div>
+    <div class="three-col">
+      <div>
+        <div class="col-label" style="color:var(--pink);">Direct only</div>
+        <textarea class="q-textarea" id="q2-direct" placeholder="Properties of contact forces only..."></textarea>
+      </div>
+      <div>
+        <div class="col-label" style="color:var(--purple);">Indirect only</div>
+        <textarea class="q-textarea" id="q2-indirect" placeholder="Properties of non-contact forces only..."></textarea>
+      </div>
+      <div>
+        <div class="col-label" style="color:var(--cyan);">Both share</div>
+        <textarea class="q-textarea" id="q2-both" placeholder="Properties shared by both..."></textarea>
+      </div>
+    </div>
+    <button class="model-btn" onclick="revealModel('q2-model', 'card-q2')">Show Model Answer</button>
+    <div class="model-answer" id="q2-model">
+      <div class="model-answer-label">Model Answer</div>
+      <strong>Direct only:</strong>
+      <ul>
+        <li>Requires physical contact between objects</li>
+        <li>Acts between surfaces that touch</li>
+        <li>Examples: friction, air resistance, buoyancy</li>
+      </ul>
+      <strong>Indirect only:</strong>
+      <ul>
+        <li>Acts without physical contact</li>
+        <li>Acts across a gap or distance</li>
+        <li>Examples: gravity, magnetic, electrostatic</li>
+      </ul>
+      <strong>Both share:</strong>
+      <ul>
+        <li>Have magnitude (size) measured in Newtons (N)</li>
+        <li>Have direction</li>
+        <li>Can change the motion of an object</li>
+        <li>Can be balanced or unbalanced</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ── Q3: FREE-BODY DIAGRAM ── -->
+  <div class="question-card" id="card-q3">
+    <div class="q-header">
+      <span class="q-number">Q3</span>
+      <span class="q-title">A glass of water sits on a table. Draw a free-body diagram and explain whether the forces are balanced or unbalanced.</span>
+      <span class="q-marks">3 marks</span>
+    </div>
+
+    <div class="fbd-container">
+      <p style="color:var(--muted); font-size:0.82rem; margin-bottom:0.5rem;">Since drawing isn't possible here, describe the diagram below: What forces act on the glass? In which directions? What are they called?</p>
+      <textarea class="q-textarea" id="q3-description" placeholder="Describe the free-body diagram: name each force, its direction, and whether the system is balanced or unbalanced..." style="min-height:90px; width:100%;"></textarea>
+    </div>
+
+    <button class="model-btn" onclick="revealModel('q3-model', 'card-q3')">Show Model Answer</button>
+    <div class="model-answer" id="q3-model">
+      <div class="model-answer-label">Model Answer — Free-Body Diagram</div>
+
+      <!-- CSS-drawn free body diagram -->
+      <div class="fbd-diagram">
+        <div class="fbd-arrow-up">
+          <div class="fbd-arrow-label-up">Normal Force (N) &#8593;</div>
+          <div class="arrow-head-up"></div>
+          <div class="arrow-shaft-up"></div>
+        </div>
+        <div class="fbd-box">Glass of Water</div>
+        <div class="fbd-arrow-down">
+          <div class="arrow-shaft-down"></div>
+          <div class="arrow-head-down"></div>
+          <div class="fbd-arrow-label-down">&#8595; Weight / Gravity (W)</div>
+        </div>
+      </div>
+
+      <div class="fbd-explanation">
+        Forces are <strong>BALANCED</strong> — the normal force from the table acts upward and equals the weight of the glass acting downward. Because the forces are balanced (net force = 0 N), the glass does not move — it remains at rest. This is consistent with Newton's First Law.
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Q4: CALCULATION ── -->
+  <div class="question-card" id="card-q4">
+    <div class="q-header">
+      <span class="q-number">Q4</span>
+      <span class="q-title">An airplane has: Thrust = 1000 N (forward), Gravity = 150 N (downward), Lift = 350 N (upward), Air Resistance = 100 N (backward).</span>
+      <span class="q-marks">5 marks</span>
+    </div>
+
+    <!-- Airplane diagram -->
+    <div class="plane-diagram">
+      <div class="plane-inner">
+        <!-- Row 0: Lift label + empty + empty -->
+        <div></div>
+        <div class="plane-cell">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:2px;">
+            <span class="force-label-diagram" style="color:var(--green);">Lift<br>350 N &#8593;</span>
+            <div style="display:flex;flex-direction:column;align-items:center;">
+              <div style="width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:12px solid var(--green);"></div>
+              <div style="width:3px;height:30px;background:var(--green);"></div>
+            </div>
+          </div>
+        </div>
+        <div></div>
+
+        <!-- Row 1: Thrust arrow | plane | Air Resistance arrow -->
+        <div class="plane-cell force-arrow-right" style="justify-content:flex-end;">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:2px;margin-right:4px;">
+            <span class="force-label-diagram" style="color:var(--cyan);">Thrust 1000 N</span>
+            <div style="display:flex;align-items:center;">
+              <div class="arr-shaft-h" style="background:var(--cyan);"></div>
+              <div class="arr-head-right" style="border-left:12px solid var(--cyan);"></div>
+            </div>
+          </div>
+        </div>
+        <div class="plane-cell">
+          <span class="plane-emoji">&#9992;</span>
+        </div>
+        <div class="plane-cell force-arrow-left" style="justify-content:flex-start;">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:2px;margin-left:4px;">
+            <span class="force-label-diagram" style="color:var(--red);">Air Res. 100 N</span>
+            <div style="display:flex;align-items:center;">
+              <div class="arr-head-left" style="border-right:12px solid var(--red);"></div>
+              <div class="arr-shaft-h" style="background:var(--red);"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 2: empty | Gravity arrow | empty -->
+        <div></div>
+        <div class="plane-cell">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:2px;">
+            <div style="display:flex;flex-direction:column;align-items:center;">
+              <div style="width:3px;height:30px;background:var(--pink);"></div>
+              <div style="width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:12px solid var(--pink);"></div>
+            </div>
+            <span class="force-label-diagram" style="color:var(--pink);">&#8595; Gravity 150 N</span>
+          </div>
+        </div>
+        <div></div>
+      </div>
+    </div>
+
+    <!-- Q4a -->
+    <div class="q-part">
+      <div class="q-part-label">(a) List all the forces and their directions. <span style="color:var(--muted);font-weight:600;">[1 mark]</span></div>
+      <textarea class="q-textarea" id="q4a" placeholder="List each force and its direction..." style="min-height:80px;"></textarea>
+      <button class="model-btn" onclick="revealModel('q4a-model', 'card-q4')">Show Model Answer</button>
+      <div class="model-answer" id="q4a-model">
+        <div class="model-answer-label">Model Answer</div>
+        <ul>
+          <li><strong>Thrust:</strong> 1000 N — forward (horizontal)</li>
+          <li><strong>Air Resistance:</strong> 100 N — backward (horizontal)</li>
+          <li><strong>Lift:</strong> 350 N — upward (vertical)</li>
+          <li><strong>Gravity:</strong> 150 N — downward (vertical)</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Q4b -->
+    <div class="q-part">
+      <div class="q-part-label">(b) Calculate the net horizontal force. <span style="color:var(--muted);font-weight:600;">[1 mark]</span></div>
+      <div class="calc-row">
+        <span class="calc-label">Net horizontal force =</span>
+        <input type="number" class="num-input" id="q4b-input" placeholder="0" />
+        <span class="unit-label">N forward</span>
+        <button class="check-btn" onclick="checkCalc('q4b-input', 900, 'q4b-result', 'card-q4')">Check</button>
+        <span class="calc-result" id="q4b-result"></span>
+      </div>
+      <p style="font-size:0.78rem;color:var(--muted);margin-top:0.3rem;">Enter the magnitude. Direction = forward.</p>
+    </div>
+
+    <!-- Q4c -->
+    <div class="q-part">
+      <div class="q-part-label">(c) Calculate the net vertical force. <span style="color:var(--muted);font-weight:600;">[1 mark]</span></div>
+      <div class="calc-row">
+        <span class="calc-label">Net vertical force =</span>
+        <input type="number" class="num-input" id="q4c-input" placeholder="0" />
+        <span class="unit-label">N upward</span>
+        <button class="check-btn" onclick="checkCalc('q4c-input', 200, 'q4c-result', 'card-q4')">Check</button>
+        <span class="calc-result" id="q4c-result"></span>
+      </div>
+      <p style="font-size:0.78rem;color:var(--muted);margin-top:0.3rem;">Enter the magnitude. Direction = upward.</p>
+    </div>
+
+    <!-- Q4d -->
+    <div class="q-part">
+      <div class="q-part-label">(d) Is the airplane accelerating? Explain. <span style="color:var(--muted);font-weight:600;">[2 marks]</span></div>
+      <textarea class="q-textarea" id="q4d" placeholder="Is the airplane accelerating? Explain using net forces..."></textarea>
+      <button class="model-btn" onclick="revealModel('q4d-model', 'card-q4')">Show Model Answer</button>
+      <div class="model-answer" id="q4d-model">
+        <div class="model-answer-label">Model Answer</div>
+        <strong>Yes</strong>, the airplane is accelerating. Both net forces are non-zero (900 N forward, 200 N upward), meaning the forces are <strong>unbalanced</strong>. According to Newton's Second Law, an unbalanced net force causes acceleration — so the airplane accelerates both forward and upward.
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Q5: EXTENDED RESPONSE ── -->
+  <div class="question-card" id="card-q5">
+    <div class="q-header">
+      <span class="q-number">Q5</span>
+      <span class="q-title">Use your knowledge of electrostatic forces to explain why a student's hair is attracted to a balloon after rubbing.</span>
+      <span class="q-marks">3 marks</span>
+    </div>
+    <textarea class="q-textarea" id="q5" placeholder="Explain using scientific terminology: electrons, charge, attraction, type of force..." style="min-height:120px;"></textarea>
+    <button class="model-btn" onclick="revealModel('q5-model', 'card-q5')">Show Model Answer</button>
+    <div class="model-answer" id="q5-model">
+      <div class="model-answer-label">Model Answer</div>
+      When the balloon is rubbed on the student's hair, <strong>electrons transfer from the hair to the balloon</strong>. This gives the balloon a <strong>negative charge</strong> and leaves the hair with a <strong>positive charge</strong>. Because <strong>opposite charges attract</strong>, the negatively charged balloon exerts an electrostatic force on the positively charged hair, pulling it toward the balloon. This is an <strong>indirect (non-contact) force</strong> — the balloon does not need to touch the hair to attract it.
+    </div>
+  </div>
+
+  <!-- ── Q6: COMPARE ── -->
+  <div class="question-card" id="card-q6">
+    <div class="q-header">
+      <span class="q-number">Q6</span>
+      <span class="q-title">Compare the forces of friction and electrostatics.</span>
+      <span class="q-marks">4 marks</span>
+    </div>
+    <textarea class="q-textarea" id="q6" placeholder="Compare friction and electrostatic force. Consider: type of force, how they act, similarities, differences, examples..." style="min-height:130px;"></textarea>
+
+    <button class="model-btn" onclick="revealModel('q6-model', 'card-q6'); openRubric()">Show Model Answer + Rubric</button>
+    <div class="model-answer" id="q6-model">
+      <div class="model-answer-label">Model Answer</div>
+      Both friction and electrostatic force can resist or change the motion of objects. However, <strong>friction is a direct (contact) force</strong> that acts between two surfaces in contact, whereas <strong>electrostatic force is an indirect (non-contact) force</strong> acting between charged objects without contact. Friction <strong>always opposes the direction of motion</strong>, while electrostatic force can be either <strong>attractive or repulsive</strong> depending on the charges involved. For example, friction slows a book sliding across a table, while electrostatic force causes a charged balloon to attract hair across a gap.
+    </div>
+
+    <div class="rubric" id="q6-rubric">
+      <div class="rubric-title">&#128203; Self-Check Rubric — tick each point you covered</div>
+      <div class="rubric-item">
+        <input type="checkbox" id="r1" onchange="updateTally()" />
+        <label for="r1">Similarity stated with linking language (e.g. "Both… can change motion")</label>
+      </div>
+      <div class="rubric-item">
+        <input type="checkbox" id="r2" onchange="updateTally()" />
+        <label for="r2">Contact vs non-contact difference clearly stated</label>
+      </div>
+      <div class="rubric-item">
+        <input type="checkbox" id="r3" onchange="updateTally()" />
+        <label for="r3">Behavioural difference: friction opposes motion vs electrostatic attracts/repels</label>
+      </div>
+      <div class="rubric-item">
+        <input type="checkbox" id="r4" onchange="updateTally()" />
+        <label for="r4">A concrete example given for each force</label>
+      </div>
+      <div class="rubric-tally" id="rubric-tally">Self-assessed: 0 / 4</div>
+    </div>
+  </div>
+
+  <!-- ── SUBMIT ── -->
+  <div class="submit-row">
+    <p style="color:var(--muted);font-size:0.85rem;margin-bottom:1rem;">Make sure you have attempted all questions before submitting.</p>
+    <button class="btn-submit" onclick="submitExam()">Submit Exam &#10003;</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     RESULTS SCREEN
+════════════════════════════════════════════ -->
+<div id="results-screen">
+  <div class="results-card">
+    <div class="results-title">Exam Complete!</div>
+    <p class="results-subtitle" id="results-time"></p>
+
+    <div class="score-box">
+      <div class="score-label">Auto-marked score (Q1, Q4b, Q4c)</div>
+      <div class="score-number" id="results-score">0</div>
+      <div class="score-total">out of 5</div>
+      <div class="score-note">Open-ended questions require your own review using the model answers.</div>
+    </div>
+
+    <p style="font-weight:700;font-size:0.88rem;color:var(--muted);margin-bottom:0.75rem;text-transform:uppercase;letter-spacing:0.06em;">Question Review Status</p>
+
+    <ul class="q-review-list" id="review-list"></ul>
+
+    <div class="encourage-box">
+      <p id="encourage-text"></p>
+    </div>
+
+    <a href="index.html" class="btn-back-hub">&#8592; Back to Forces Hub</a>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     JAVASCRIPT
+════════════════════════════════════════════ -->
+<script>
+  /* ── DATA ── */
+  const FORCES = [
+    { name: 'Friction',       correct: 0 },
+    { name: 'Air Resistance', correct: 1 },
+    { name: 'Buoyancy',       correct: 2 },
+    { name: 'Magnetic',       correct: 3 },
+    { name: 'Gravity',        correct: 4 },
+    { name: 'Electrostatic',  correct: 5 },
+  ];
+
+  const DEFINITIONS = [
+    'A direct force of resistance between two moving surfaces',
+    'An opposing force resisting movement through air',
+    'An upward force from fluids opposing gravity',
+    'Attractive/repulsive force between charged metal objects',
+    'An invisible attractive force between all objects with mass',
+    'Attractive/repulsive force between charged objects (not just metals)',
+  ];
+
+  /* ── STATE ── */
+  let timerInterval = null;
+  let elapsedSeconds = 0;
+  let modelRevealed = {};   // which model answers have been opened
+  let calcCorrect = {};     // q4b, q4c correct/wrong
+  let matchScore = 0;
+  let examSubmitted = false;
+
+  /* ── TIMER ── */
+  function startTimer() {
+    timerInterval = setInterval(() => {
+      elapsedSeconds++;
+      const m = Math.floor(elapsedSeconds / 60).toString().padStart(2, '0');
+      const s = (elapsedSeconds % 60).toString().padStart(2, '0');
+      document.getElementById('timer').textContent = m + ':' + s;
+    }, 1000);
+  }
+
+  function formatTime(secs) {
+    const m = Math.floor(secs / 60);
+    const s = secs % 60;
+    return m + ' min ' + s + ' sec';
+  }
+
+  /* ── BUILD MATCHING TABLE ── */
+  function buildMatchingTable() {
+    const tbody = document.getElementById('match-rows');
+    tbody.innerHTML = '';
+
+    FORCES.forEach((force, i) => {
+      // Shuffle definitions for each dropdown
+      const shuffled = DEFINITIONS.map((d, idx) => ({ d, idx }))
+        .sort(() => Math.random() - 0.5);
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="force-label">${force.name}</td>
+        <td>
+          <select class="match-select" id="match-${i}">
+            <option value="">— Select definition —</option>
+            ${shuffled.map(s => `<option value="${s.idx}">${s.d}</option>`).join('')}
+          </select>
+        </td>
+        <td class="match-feedback" id="feedback-${i}"></td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  /* ── CHECK MATCHING ── */
+  function checkMatching() {
+    let score = 0;
+    FORCES.forEach((force, i) => {
+      const sel = document.getElementById('match-' + i);
+      const fb  = document.getElementById('feedback-' + i);
+      const val = parseInt(sel.value);
+      if (sel.value === '') {
+        fb.textContent = '';
+        return;
+      }
+      if (val === force.correct) {
+        fb.textContent = '✓';
+        fb.style.color = 'var(--green)';
+        score++;
+      } else {
+        fb.textContent = '✗';
+        fb.style.color = 'var(--red)';
+      }
+    });
+
+    // Q1 is out of 3: award 1 mark per 2 correct matches
+    matchScore = Math.floor(score / 2);
+    document.getElementById('match-score').textContent =
+      score + ' / 6 matches correct (≈ ' + matchScore + ' / 3 marks)';
+
+    document.getElementById('card-q1').classList.add('reviewed');
+    modelRevealed['q1'] = true;
+  }
+
+  /* ── REVEAL MODEL ANSWER ── */
+  function revealModel(id, cardId) {
+    const el = document.getElementById(id);
+    el.classList.add('open');
+    modelRevealed[id] = true;
+    if (cardId) {
+      document.getElementById(cardId).classList.add('reviewed');
+    }
+  }
+
+  /* ── OPEN RUBRIC ── */
+  function openRubric() {
+    document.getElementById('q6-rubric').classList.add('open');
+  }
+
+  /* ── RUBRIC TALLY ── */
+  function updateTally() {
+    let count = 0;
+    ['r1','r2','r3','r4'].forEach(id => {
+      if (document.getElementById(id).checked) count++;
+    });
+    document.getElementById('rubric-tally').textContent = 'Self-assessed: ' + count + ' / 4';
+  }
+
+  /* ── CHECK CALC ── */
+  function checkCalc(inputId, answer, resultId, cardId) {
+    const val = parseFloat(document.getElementById(inputId).value);
+    const el  = document.getElementById(resultId);
+    if (isNaN(val)) {
+      el.textContent = 'Enter a number';
+      el.style.color = 'var(--muted)';
+      return;
+    }
+    if (Math.abs(val - answer) < 0.01) {
+      el.textContent = '✓ Correct!';
+      el.style.color = 'var(--green)';
+      calcCorrect[resultId] = true;
+    } else {
+      el.textContent = '✗ Try again (answer = ' + answer + ' N)';
+      el.style.color = 'var(--red)';
+      calcCorrect[resultId] = false;
+    }
+    document.getElementById(cardId).classList.add('reviewed');
+    modelRevealed[inputId] = true;
+  }
+
+  /* ── START EXAM ── */
+  function startExam() {
+    document.getElementById('intro-screen').style.display = 'none';
+    document.getElementById('exam-screen').style.display  = 'block';
+    buildMatchingTable();
+    startTimer();
+  }
+
+  /* ── SUBMIT EXAM ── */
+  function submitExam() {
+    if (examSubmitted) return;
+    examSubmitted = true;
+    clearInterval(timerInterval);
+
+    // Auto score: Q1 (0-3) + Q4b (0-1) + Q4c (0-1) = 0-5
+    let autoScore = matchScore;
+    if (calcCorrect['q4b-result']) autoScore++;
+    if (calcCorrect['q4c-result']) autoScore++;
+
+    // Review status for each question
+    const questions = [
+      { label: 'Q1 — Matching (3 marks)',              key: 'q1' },
+      { label: 'Q2 — Direct vs Indirect (4 marks)',    key: 'q2-model' },
+      { label: 'Q3 — Free-Body Diagram (3 marks)',     key: 'q3-model' },
+      { label: 'Q4 — Airplane Calculation (5 marks)',  key: 'q4b-input' },
+      { label: 'Q5 — Electrostatic Hair (3 marks)',    key: 'q5-model' },
+      { label: 'Q6 — Compare Forces (4 marks)',        key: 'q6-model' },
+    ];
+
+    const list = document.getElementById('review-list');
+    list.innerHTML = '';
+    questions.forEach(q => {
+      const reviewed = !!modelRevealed[q.key];
+      const li = document.createElement('li');
+      li.className = 'q-review-item';
+      li.innerHTML = `
+        <span class="q-review-name">${q.label}</span>
+        <span class="${reviewed ? 'badge-reviewed' : 'badge-needs'}">
+          ${reviewed ? 'Reviewed ✓' : 'Needs review'}
+        </span>
+      `;
+      list.appendChild(li);
+    });
+
+    // Time
+    document.getElementById('results-time').textContent =
+      'Completed in ' + formatTime(elapsedSeconds);
+
+    // Score
+    document.getElementById('results-score').textContent = autoScore;
+
+    // Encouragement
+    const encouragements = [
+      "Great effort! Now check the model answers for every open question — that's where the real learning happens.",
+      "Well done for completing the exam! Go through each model answer carefully and see where you can pick up extra marks.",
+      "You did it! Compare your responses to the model answers — paying attention to the key words used.",
+      "Solid work! Use the model answers to refine your explanations — notice how they use scientific vocabulary.",
+    ];
+    const pct = autoScore / 5;
+    let msg;
+    if (pct >= 0.8) {
+      msg = "Excellent on the auto-marked questions! Make sure to review every model answer to push your open-ended responses to full marks.";
+    } else if (pct >= 0.5) {
+      msg = "Good start! Review the model answers for the calculation questions, then carefully check your open responses — aim to use more scientific vocabulary.";
+    } else {
+      msg = "Keep going! Use the model answers to understand where your calculations need work, and compare your written answers word-by-word to the models.";
+    }
+    document.getElementById('encourage-text').textContent = msg;
+
+    // Show results
+    document.getElementById('exam-screen').style.display   = 'none';
+    document.getElementById('results-screen').style.display = 'block';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+
+</body>
+</html>

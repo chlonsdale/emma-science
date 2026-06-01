@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Section 2 — Balanced &amp; Unbalanced Forces</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --green:  #00e676;
+      --red:    #ff4d6d;
+      --cyan:   #00f0ff;
+      --purple: #b44dff;
+      --pink:   #ff4dab;
+      --gold:   #ffd700;
+      --dark:   #07000f;
+      --card-bg:#100820;
+      --text:   #f0e6ff;
+      --muted:  #9b85b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--dark);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 0 0 4rem;
+    }
+
+    /* Header */
+    .top-bar {
+      background: rgba(16,8,32,0.95);
+      border-bottom: 1px solid rgba(180,77,255,0.25);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .back-link {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      transition: color .2s;
+    }
+    .back-link:hover { color: var(--cyan); }
+    .top-title { font-size: 14px; font-weight: 900; color: var(--pink); letter-spacing: 0.04em; }
+    .score-display { font-size: 13px; color: var(--muted); font-weight: 700; }
+    .score-display span { color: var(--gold); }
+
+    /* Progress */
+    .progress-wrap { background: rgba(255,255,255,0.06); height: 4px; width: 100%; }
+    .progress-bar  { background: linear-gradient(90deg, var(--purple), var(--pink)); height: 4px; transition: width .4s ease; }
+
+    /* Main container */
+    .container { max-width: 640px; margin: 0 auto; padding: 2rem 1.25rem; }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--pink);
+      margin-bottom: 6px;
+    }
+    .q-counter {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+
+    /* Question card */
+    .q-card {
+      background: var(--card-bg);
+      border: 1px solid rgba(180,77,255,0.3);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    .q-card .label {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .q-card .question-text {
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.5;
+      color: var(--text);
+    }
+
+    /* Options */
+    .options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+    .option-btn {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(180,77,255,0.25);
+      border-radius: 12px;
+      padding: 14px 18px;
+      color: var(--text);
+      font-family: 'Nunito', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      transition: background .15s, border-color .15s, transform .1s;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .option-btn:hover:not(:disabled) {
+      background: rgba(180,77,255,0.12);
+      border-color: rgba(180,77,255,0.5);
+      transform: translateX(4px);
+    }
+    .option-btn .opt-letter {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: rgba(180,77,255,0.15);
+      border: 1px solid rgba(180,77,255,0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 900;
+      flex-shrink: 0;
+      color: var(--purple);
+    }
+    .option-btn:disabled { cursor: default; }
+    .option-btn.correct {
+      background: rgba(0,230,118,0.12);
+      border-color: rgba(0,230,118,0.6);
+      color: var(--green);
+    }
+    .option-btn.correct .opt-letter { background: rgba(0,230,118,0.2); border-color: rgba(0,230,118,0.5); color: var(--green); }
+    .option-btn.incorrect {
+      background: rgba(255,77,109,0.10);
+      border-color: rgba(255,77,109,0.5);
+      color: #ff4d6d;
+    }
+    .option-btn.incorrect .opt-letter { background: rgba(255,77,109,0.15); border-color: rgba(255,77,109,0.4); color: #ff4d6d; }
+    .option-btn.reveal {
+      background: rgba(0,230,118,0.06);
+      border-color: rgba(0,230,118,0.3);
+      color: rgba(0,230,118,0.7);
+    }
+
+    /* Feedback */
+    .feedback {
+      border-radius: 12px;
+      padding: 14px 18px;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.6;
+      margin-bottom: 16px;
+      display: none;
+    }
+    .feedback.correct { background: rgba(0,230,118,0.10); border: 1px solid rgba(0,230,118,0.3); color: #a7f3c8; }
+    .feedback.incorrect { background: rgba(255,77,109,0.10); border: 1px solid rgba(255,77,109,0.3); color: #ffa0b0; }
+
+    /* Next button */
+    .next-btn {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, var(--purple), var(--pink));
+      border: none;
+      border-radius: 12px;
+      color: var(--dark);
+      font-family: 'Nunito', sans-serif;
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      display: none;
+      transition: opacity .2s, transform .15s;
+    }
+    .next-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+
+    /* Results */
+    .results {
+      display: none;
+      text-align: center;
+      padding: 2rem 1rem;
+    }
+    .results .big-score {
+      font-size: 72px;
+      font-weight: 900;
+      line-height: 1;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, var(--purple), var(--pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .results .out-of { font-size: 18px; color: var(--muted); margin-bottom: 1rem; }
+    .results .message { font-size: 18px; font-weight: 800; color: var(--text); margin-bottom: 2rem; line-height: 1.5; }
+    .results .retry-btn {
+      display: inline-block;
+      padding: 14px 36px;
+      background: linear-gradient(135deg, var(--purple), var(--pink));
+      border: none;
+      border-radius: 30px;
+      color: var(--dark);
+      font-family: 'Nunito', sans-serif;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      text-decoration: none;
+      margin: 0 8px 12px;
+    }
+    .results .next-section-btn {
+      display: inline-block;
+      padding: 14px 36px;
+      background: transparent;
+      border: 2px solid rgba(0,240,255,0.5);
+      border-radius: 30px;
+      color: var(--cyan);
+      font-family: 'Nunito', sans-serif;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      text-decoration: none;
+      margin: 0 8px 12px;
+    }
+    .results .next-section-btn:hover { border-color: var(--cyan); }
+    .results .back-hub-btn {
+      display: block;
+      margin: 4px auto 0;
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-family: 'Nunito', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      letter-spacing: 0.05em;
+    }
+    .results .back-hub-btn:hover { color: var(--cyan); }
+
+    .score-ring {
+      margin: 0 auto 1.5rem;
+      width: 120px;
+      height: 120px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .score-ring svg { position: absolute; top: 0; left: 0; transform: rotate(-90deg); }
+    .score-ring .ring-bg { fill: none; stroke: rgba(180,77,255,0.15); stroke-width: 8; }
+    .score-ring .ring-fill { fill: none; stroke-width: 8; stroke-linecap: round; transition: stroke-dashoffset 1s ease; }
+  </style>
+</head>
+<body>
+
+<div class="top-bar">
+  <a class="back-link" href="index.html">← Forces Hub</a>
+  <span class="top-title">⚖️ Section 2 — Medium</span>
+  <span class="score-display">Score: <span id="scoreDisplay">0</span></span>
+</div>
+<div class="progress-wrap"><div class="progress-bar" id="progressBar" style="width:0%"></div></div>
+
+<div class="container">
+
+  <div id="quizArea">
+    <div class="section-label">Section 2 · Balanced &amp; Unbalanced Forces</div>
+    <div class="q-counter" id="qCounter">Question 1 of 8</div>
+
+    <div class="q-card">
+      <div class="label" id="qLabel">Question</div>
+      <div class="question-text" id="questionText"></div>
+    </div>
+
+    <div class="options" id="optionsContainer"></div>
+
+    <div class="feedback" id="feedback"></div>
+
+    <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Next →</button>
+  </div>
+
+  <div class="results" id="resultsArea">
+    <div class="score-ring">
+      <svg viewBox="0 0 120 120" width="120" height="120">
+        <circle class="ring-bg" cx="60" cy="60" r="52"/>
+        <circle class="ring-fill" id="ringFill" cx="60" cy="60" r="52"
+          stroke="url(#ringGrad)"
+          stroke-dasharray="326.7"
+          stroke-dashoffset="326.7"/>
+        <defs>
+          <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#b44dff"/>
+            <stop offset="100%" stop-color="#ff4dab"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      <div class="big-score" id="finalScore">0</div>
+    </div>
+    <div class="out-of" id="outOf">out of 8</div>
+    <div class="message" id="resultMessage"></div>
+    <div>
+      <button class="retry-btn" onclick="restart()">Try Again</button>
+      <a class="next-section-btn" href="section3.html">Section 3 →</a>
+    </div>
+    <a class="back-hub-btn" href="index.html">← Back to Forces Hub</a>
+  </div>
+
+</div>
+
+<script>
+const QUESTIONS = [
+  {
+    label: "Choose the correct statement.",
+    text: "Which of the following is true of BOTH direct AND indirect forces?",
+    options: [
+      "Both require physical contact",
+      "Both can change the motion of an object",
+      "Both are invisible",
+      "Both only push objects"
+    ],
+    answer: 1,
+    explanation: "Both direct and indirect forces can speed up, slow down, or change the direction of an object. That is the definition of a force."
+  },
+  {
+    label: "Identify the key difference.",
+    text: "What is the key difference between a direct (contact) force and an indirect (non-contact) force?",
+    options: [
+      "Direct forces are always stronger",
+      "Direct forces require physical contact between objects",
+      "Direct forces cannot be measured",
+      "Direct forces only act downward"
+    ],
+    answer: 1,
+    explanation: "Direct forces require the objects to be touching. Indirect forces act across a gap — like gravity pulling the Moon."
+  },
+  {
+    label: "Apply your knowledge.",
+    text: "A book sits perfectly still on a table. What can you say about the forces acting on it?",
+    options: [
+      "There are no forces acting on it",
+      "Gravity is the only force",
+      "The forces are balanced — gravity down equals normal force up",
+      "The forces are unbalanced because gravity is stronger"
+    ],
+    answer: 2,
+    explanation: "When an object is stationary, forces must be balanced. The table pushes up with the same force as gravity pulls down."
+  },
+  {
+    label: "Predict what happens.",
+    text: "If the forces on an object are UNBALANCED, what will happen?",
+    options: [
+      "The object stays still",
+      "The object moves at constant speed",
+      "The object changes its speed or direction",
+      "The object disappears"
+    ],
+    answer: 2,
+    explanation: "Unbalanced forces cause acceleration — the object speeds up, slows down, or changes direction."
+  },
+  {
+    label: "Recall the method.",
+    text: "In a free-body diagram, forces are shown as...",
+    options: [
+      "Circles around the object",
+      "Arrows pointing in the direction each force acts",
+      "Numbers with no direction",
+      "Wavy lines"
+    ],
+    answer: 1,
+    explanation: "Arrows show both the direction and (by their length) the size of each force. This is the standard way to draw free-body diagrams."
+  },
+  {
+    label: "Name the force.",
+    text: "A boat floats on water without sinking. Which upward force balances gravity?",
+    options: [
+      "Friction",
+      "Air resistance",
+      "Buoyancy",
+      "Magnetic"
+    ],
+    answer: 2,
+    explanation: "Buoyancy is the upward force from the water. When buoyancy equals the boat's weight (gravity), the boat floats."
+  },
+  {
+    label: "Apply your knowledge.",
+    text: "A student rubs a balloon on their hair. The balloon becomes negatively charged and is then held near the student's positively charged hair. What happens?",
+    options: [
+      "Nothing — they repel",
+      "The hair is attracted to the balloon",
+      "The balloon falls to the floor",
+      "The hair repels the balloon"
+    ],
+    answer: 1,
+    explanation: "Opposite charges attract. The negatively charged balloon pulls the positively charged hair toward it — this is electrostatic force."
+  },
+  {
+    label: "Explain the concept.",
+    text: "A skydiver is falling and reaches a point where air resistance equals gravity. What happens next?",
+    options: [
+      "They speed up",
+      "They slow down and stop",
+      "They fall at a constant speed",
+      "They float upward"
+    ],
+    answer: 2,
+    explanation: "When forces are balanced (air resistance = gravity), there is no net force, so the skydiver falls at constant speed. This is called terminal velocity."
+  }
+];
+
+let current = 0;
+let score = 0;
+let answered = false;
+
+const LETTERS = ["A", "B", "C", "D"];
+
+function render() {
+  const q = QUESTIONS[current];
+  const total = QUESTIONS.length;
+
+  document.getElementById("progressBar").style.width = ((current / total) * 100) + "%";
+  document.getElementById("scoreDisplay").textContent = score;
+  document.getElementById("qCounter").textContent = "Question " + (current + 1) + " of " + total;
+  document.getElementById("qLabel").textContent = q.label;
+  document.getElementById("questionText").textContent = q.text;
+  document.getElementById("feedback").style.display = "none";
+  document.getElementById("nextBtn").style.display = "none";
+  answered = false;
+
+  const container = document.getElementById("optionsContainer");
+  container.className = "options";
+  container.innerHTML = "";
+
+  q.options.forEach(function(opt, i) {
+    const btn = document.createElement("button");
+    btn.className = "option-btn";
+    btn.onclick = function() { selectAnswer(i); };
+
+    const letter = document.createElement("span");
+    letter.className = "opt-letter";
+    letter.textContent = LETTERS[i];
+    btn.appendChild(letter);
+
+    const text = document.createElement("span");
+    text.textContent = opt;
+    btn.appendChild(text);
+
+    container.appendChild(btn);
+  });
+}
+
+function selectAnswer(idx) {
+  if (answered) return;
+  answered = true;
+
+  const q = QUESTIONS[current];
+  const buttons = document.querySelectorAll(".option-btn");
+  const feedback = document.getElementById("feedback");
+
+  buttons.forEach(function(btn) { btn.disabled = true; });
+
+  if (idx === q.answer) {
+    score++;
+    buttons[idx].classList.add("correct");
+    feedback.className = "feedback correct";
+    feedback.textContent = "✓ Correct! " + q.explanation;
+  } else {
+    buttons[idx].classList.add("incorrect");
+    buttons[q.answer].classList.add("reveal");
+    feedback.className = "feedback incorrect";
+    feedback.textContent = "✗ Not quite. " + q.explanation;
+  }
+
+  document.getElementById("scoreDisplay").textContent = score;
+  feedback.style.display = "block";
+  document.getElementById("nextBtn").style.display = "block";
+  document.getElementById("nextBtn").textContent = current < QUESTIONS.length - 1 ? "Next →" : "See Results →";
+}
+
+function nextQuestion() {
+  current++;
+  if (current >= QUESTIONS.length) {
+    showResults();
+  } else {
+    render();
+  }
+}
+
+function showResults() {
+  document.getElementById("quizArea").style.display = "none";
+  document.getElementById("progressBar").style.width = "100%";
+
+  const total = QUESTIONS.length;
+  const pct = Math.round((score / total) * 100);
+
+  document.getElementById("finalScore").textContent = score;
+  document.getElementById("outOf").textContent = "out of " + total + " (" + pct + "%)";
+
+  // Animate the score ring
+  const circumference = 326.7;
+  const offset = circumference - (score / total) * circumference;
+  setTimeout(function() {
+    document.getElementById("ringFill").style.strokeDashoffset = offset;
+  }, 100);
+
+  let msg;
+  if (pct === 100) msg = "Perfect — all 8! You've got balanced forces, free-body diagrams, and terminal velocity locked in. Section 3 is ready for you!";
+  else if (pct >= 75) msg = "Great work! You understand the key ideas well. Review any misses and you'll be fully ready for Section 3.";
+  else if (pct >= 50) msg = "Solid effort! Some of these concepts are tricky. Try again to strengthen the ones you found hard.";
+  else msg = "Keep going — forces take practice! Re-read your notes on balanced vs unbalanced forces, then have another go.";
+
+  document.getElementById("resultMessage").textContent = msg;
+  document.getElementById("resultsArea").style.display = "block";
+}
+
+function restart() {
+  current = 0;
+  score = 0;
+  answered = false;
+  document.getElementById("ringFill").style.strokeDashoffset = 326.7;
+  document.getElementById("resultsArea").style.display = "none";
+  document.getElementById("quizArea").style.display = "block";
+  render();
+}
+
+render();
+</script>
+</body>
+</html>

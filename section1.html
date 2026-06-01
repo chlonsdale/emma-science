@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Section 1 — Definitions &amp; Classification</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --green:  #00e676;
+      --red:    #ff4d6d;
+      --cyan:   #00f0ff;
+      --purple: #b44dff;
+      --gold:   #ffd700;
+      --dark:   #07000f;
+      --card-bg:#100820;
+      --text:   #f0e6ff;
+      --muted:  #9b85b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--dark);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 0 0 4rem;
+    }
+
+    /* Header */
+    .top-bar {
+      background: rgba(16,8,32,0.95);
+      border-bottom: 1px solid rgba(180,77,255,0.25);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .back-link {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      transition: color .2s;
+    }
+    .back-link:hover { color: var(--cyan); }
+    .top-title { font-size: 14px; font-weight: 900; color: var(--green); letter-spacing: 0.04em; }
+    .score-display { font-size: 13px; color: var(--muted); font-weight: 700; }
+    .score-display span { color: var(--gold); }
+
+    /* Progress */
+    .progress-wrap { background: rgba(255,255,255,0.06); height: 4px; width: 100%; }
+    .progress-bar  { background: linear-gradient(90deg, var(--green), var(--cyan)); height: 4px; transition: width .4s ease; }
+
+    /* Main container */
+    .container { max-width: 640px; margin: 0 auto; padding: 2rem 1.25rem; }
+
+    .round-label {
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--purple);
+      margin-bottom: 6px;
+    }
+    .q-counter {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+
+    /* Question card */
+    .q-card {
+      background: var(--card-bg);
+      border: 1px solid rgba(180,77,255,0.3);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    .q-card .label {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .q-card .question-text {
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.5;
+      color: var(--text);
+    }
+    .q-card .force-name {
+      font-size: 28px;
+      font-weight: 900;
+      color: var(--cyan);
+      letter-spacing: 0.02em;
+      text-align: center;
+      padding: 8px 0 4px;
+    }
+
+    /* Options */
+    .options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+    .option-btn {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(180,77,255,0.25);
+      border-radius: 12px;
+      padding: 14px 18px;
+      color: var(--text);
+      font-family: 'Nunito', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      transition: background .15s, border-color .15s, transform .1s;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .option-btn:hover:not(:disabled) {
+      background: rgba(180,77,255,0.12);
+      border-color: rgba(180,77,255,0.5);
+      transform: translateX(4px);
+    }
+    .option-btn .opt-letter {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: rgba(180,77,255,0.15);
+      border: 1px solid rgba(180,77,255,0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 900;
+      flex-shrink: 0;
+      color: var(--purple);
+    }
+    .option-btn.binary {
+      justify-content: center;
+      font-size: 16px;
+      padding: 18px;
+    }
+    .option-btn:disabled { cursor: default; }
+    .option-btn.correct {
+      background: rgba(0,230,118,0.12);
+      border-color: rgba(0,230,118,0.6);
+      color: var(--green);
+    }
+    .option-btn.correct .opt-letter { background: rgba(0,230,118,0.2); border-color: rgba(0,230,118,0.5); color: var(--green); }
+    .option-btn.incorrect {
+      background: rgba(255,77,109,0.10);
+      border-color: rgba(255,77,109,0.5);
+      color: #ff4d6d;
+    }
+    .option-btn.incorrect .opt-letter { background: rgba(255,77,109,0.15); border-color: rgba(255,77,109,0.4); color: #ff4d6d; }
+    .option-btn.reveal {
+      background: rgba(0,230,118,0.06);
+      border-color: rgba(0,230,118,0.3);
+      color: rgba(0,230,118,0.7);
+    }
+
+    /* Binary layout */
+    .options.binary-layout { flex-direction: row; }
+    .options.binary-layout .option-btn { flex: 1; }
+
+    /* Feedback */
+    .feedback {
+      border-radius: 12px;
+      padding: 14px 18px;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.6;
+      margin-bottom: 16px;
+      display: none;
+    }
+    .feedback.correct { background: rgba(0,230,118,0.10); border: 1px solid rgba(0,230,118,0.3); color: #a7f3c8; }
+    .feedback.incorrect { background: rgba(255,77,109,0.10); border: 1px solid rgba(255,77,109,0.3); color: #ffa0b0; }
+
+    /* Next button */
+    .next-btn {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, var(--purple), var(--cyan));
+      border: none;
+      border-radius: 12px;
+      color: var(--dark);
+      font-family: 'Nunito', sans-serif;
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      display: none;
+      transition: opacity .2s, transform .15s;
+    }
+    .next-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+
+    /* Results */
+    .results {
+      display: none;
+      text-align: center;
+      padding: 2rem 1rem;
+    }
+    .results .big-score {
+      font-size: 72px;
+      font-weight: 900;
+      line-height: 1;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, var(--green), var(--cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .results .out-of { font-size: 18px; color: var(--muted); margin-bottom: 1rem; }
+    .results .message { font-size: 18px; font-weight: 800; color: var(--text); margin-bottom: 2rem; line-height: 1.5; }
+    .results .retry-btn {
+      display: inline-block;
+      padding: 14px 36px;
+      background: linear-gradient(135deg, var(--purple), var(--cyan));
+      border: none;
+      border-radius: 30px;
+      color: var(--dark);
+      font-family: 'Nunito', sans-serif;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      text-decoration: none;
+      margin: 0 8px 12px;
+    }
+    .results .next-section-btn {
+      display: inline-block;
+      padding: 14px 36px;
+      background: transparent;
+      border: 2px solid rgba(0,240,255,0.5);
+      border-radius: 30px;
+      color: var(--cyan);
+      font-family: 'Nunito', sans-serif;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      text-decoration: none;
+      margin: 0 8px 12px;
+    }
+    .breakdown {
+      margin: 1.5rem 0;
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .breakdown-item { text-align: center; }
+    .breakdown-item .bd-val { font-size: 24px; font-weight: 900; color: var(--gold); }
+    .breakdown-item .bd-label { font-size: 12px; color: var(--muted); font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
+  </style>
+</head>
+<body>
+
+<div class="top-bar">
+  <a class="back-link" href="index.html">← Forces Hub</a>
+  <span class="top-title">⚡ Section 1 — Easy</span>
+  <span class="score-display">Score: <span id="scoreDisplay">0</span></span>
+</div>
+<div class="progress-wrap"><div class="progress-bar" id="progressBar" style="width:0%"></div></div>
+
+<div class="container">
+
+  <div id="quizArea">
+    <div class="round-label" id="roundLabel">Round 1 of 3 · Definitions</div>
+    <div class="q-counter" id="qCounter">Question 1 of 16</div>
+
+    <div class="q-card">
+      <div class="label" id="qLabel">Question</div>
+      <div class="question-text" id="questionText"></div>
+    </div>
+
+    <div class="options" id="optionsContainer"></div>
+
+    <div class="feedback" id="feedback"></div>
+
+    <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Next →</button>
+  </div>
+
+  <div class="results" id="resultsArea">
+    <div class="big-score" id="finalScore">0</div>
+    <div class="out-of" id="outOf">out of 16</div>
+    <div class="message" id="resultMessage"></div>
+    <div class="breakdown">
+      <div class="breakdown-item"><div class="bd-val" id="bd1">0/6</div><div class="bd-label">Definitions</div></div>
+      <div class="breakdown-item"><div class="bd-val" id="bd2">0/6</div><div class="bd-label">Classification</div></div>
+      <div class="breakdown-item"><div class="bd-val" id="bd3">0/4</div><div class="bd-label">Examples</div></div>
+    </div>
+    <button class="retry-btn" onclick="restart()">Try Again</button>
+    <a class="next-section-btn" href="section2.html">Section 2 →</a>
+  </div>
+
+</div>
+
+<script>
+const QUESTIONS = [
+  // ── Round 1: Definition → Force Name ──
+  {
+    round: 1, roundName: "Definitions",
+    label: "Which force matches this definition?",
+    type: "mcq",
+    text: "A direct contact force of resistance that opposes the motion of two surfaces moving against each other.",
+    options: ["Friction", "Buoyancy", "Air Resistance", "Gravity"],
+    answer: 0,
+    explanation: "Friction is a contact force — it only acts when two surfaces are touching. It always opposes motion."
+  },
+  {
+    round: 1, roundName: "Definitions",
+    label: "Which force matches this definition?",
+    type: "mcq",
+    text: "An opposing force that resists the movement of an object travelling through air.",
+    options: ["Magnetic", "Air Resistance", "Gravity", "Electrostatic"],
+    answer: 1,
+    explanation: "Air resistance (also called drag) is a contact force — the air particles push against the moving object."
+  },
+  {
+    round: 1, roundName: "Definitions",
+    label: "Which force matches this definition?",
+    type: "mcq",
+    text: "An upward force that fluids exert on an object, pushing against gravity.",
+    options: ["Gravity", "Magnetic", "Buoyancy", "Friction"],
+    answer: 2,
+    explanation: "Buoyancy is the reason objects float. Fluids (liquids and gases) push upward on anything submerged in them."
+  },
+  {
+    round: 1, roundName: "Definitions",
+    label: "Which force matches this definition?",
+    type: "mcq",
+    text: "An attractive or repulsive force between charged metal objects.",
+    options: ["Friction", "Electrostatic", "Air Resistance", "Magnetic"],
+    answer: 3,
+    explanation: "Magnetic force acts on metals (iron, nickel, cobalt) without touching. It can attract or repel."
+  },
+  {
+    round: 1, roundName: "Definitions",
+    label: "Which force matches this definition?",
+    type: "mcq",
+    text: "An invisible force of attraction that acts between all objects with mass.",
+    options: ["Gravity", "Buoyancy", "Magnetic", "Electrostatic"],
+    answer: 0,
+    explanation: "Gravity pulls every object toward every other object. On Earth, it pulls us toward the centre of the planet."
+  },
+  {
+    round: 1, roundName: "Definitions",
+    label: "Which force matches this definition?",
+    type: "mcq",
+    text: "An attractive or repulsive force between charged objects — not just metals.",
+    options: ["Magnetic", "Electrostatic", "Friction", "Gravity"],
+    answer: 1,
+    explanation: "Electrostatic force acts between any charged objects (like a balloon after rubbing). Unlike magnetic force, it doesn't require metal."
+  },
+
+  // ── Round 2: Contact or Non-Contact? ──
+  {
+    round: 2, roundName: "Classification",
+    label: "Is this a contact or non-contact force?",
+    type: "binary",
+    forceName: "Friction",
+    text: "Friction",
+    options: ["Contact (Direct)", "Non-Contact (Indirect)"],
+    answer: 0,
+    explanation: "Friction requires two surfaces to be touching — it is always a direct (contact) force."
+  },
+  {
+    round: 2, roundName: "Classification",
+    label: "Is this a contact or non-contact force?",
+    type: "binary",
+    forceName: "Air Resistance",
+    text: "Air Resistance",
+    options: ["Contact (Direct)", "Non-Contact (Indirect)"],
+    answer: 0,
+    explanation: "Air resistance happens because air particles are physically hitting the moving object — contact!"
+  },
+  {
+    round: 2, roundName: "Classification",
+    label: "Is this a contact or non-contact force?",
+    type: "binary",
+    forceName: "Buoyancy",
+    text: "Buoyancy",
+    options: ["Contact (Direct)", "Non-Contact (Indirect)"],
+    answer: 0,
+    explanation: "Buoyancy is a contact force — the fluid must be touching the object to push on it."
+  },
+  {
+    round: 2, roundName: "Classification",
+    label: "Is this a contact or non-contact force?",
+    type: "binary",
+    forceName: "Magnetic",
+    text: "Magnetic",
+    options: ["Contact (Direct)", "Non-Contact (Indirect)"],
+    answer: 1,
+    explanation: "Magnetic force acts at a distance — a magnet can attract metal without touching it."
+  },
+  {
+    round: 2, roundName: "Classification",
+    label: "Is this a contact or non-contact force?",
+    type: "binary",
+    forceName: "Gravity",
+    text: "Gravity",
+    options: ["Contact (Direct)", "Non-Contact (Indirect)"],
+    answer: 1,
+    explanation: "Gravity acts over huge distances — the Earth pulls the Moon without touching it."
+  },
+  {
+    round: 2, roundName: "Classification",
+    label: "Is this a contact or non-contact force?",
+    type: "binary",
+    forceName: "Electrostatic",
+    text: "Electrostatic",
+    options: ["Contact (Direct)", "Non-Contact (Indirect)"],
+    answer: 1,
+    explanation: "Electrostatic force acts without touching — a charged balloon attracts hair across a gap."
+  },
+
+  // ── Round 3: Example → Force ──
+  {
+    round: 3, roundName: "Real-world Examples",
+    label: "Which force is mainly responsible?",
+    type: "mcq",
+    text: "A skydiver opens their parachute and slows down rapidly as they fall through the sky.",
+    options: ["Friction", "Air Resistance", "Gravity", "Buoyancy"],
+    answer: 1,
+    explanation: "The parachute increases the surface area, so air resistance increases dramatically and slows the skydiver."
+  },
+  {
+    round: 3, roundName: "Real-world Examples",
+    label: "Which force is mainly responsible?",
+    type: "mcq",
+    text: "A rubber duck floats on top of the water in the bathtub.",
+    options: ["Gravity", "Electrostatic", "Magnetic", "Buoyancy"],
+    answer: 3,
+    explanation: "Buoyancy is the upward force from the water that keeps the duck floating. It balances the duck's weight (gravity)."
+  },
+  {
+    round: 3, roundName: "Real-world Examples",
+    label: "Which force is mainly responsible?",
+    type: "mcq",
+    text: "A compass needle always rotates to point north, no matter which direction you turn.",
+    options: ["Gravity", "Electrostatic", "Magnetic", "Friction"],
+    answer: 2,
+    explanation: "Earth acts like a giant magnet. The magnetic force aligns the compass needle with Earth's magnetic field."
+  },
+  {
+    round: 3, roundName: "Real-world Examples",
+    label: "Which force is mainly responsible?",
+    type: "mcq",
+    text: "After rubbing a balloon on a student's hair, the balloon sticks to the wall without any glue.",
+    options: ["Electrostatic", "Magnetic", "Air Resistance", "Friction"],
+    answer: 0,
+    explanation: "Rubbing transfers electric charge. The charged balloon is attracted to the wall by electrostatic force."
+  }
+];
+
+let current = 0;
+let score = 0;
+let answered = false;
+let roundScores = [0, 0, 0];
+
+const ROUND_NAMES = ["Definitions", "Classification", "Real-world Examples"];
+const LETTERS = ["A", "B", "C", "D"];
+
+function render() {
+  const q = QUESTIONS[current];
+  const total = QUESTIONS.length;
+
+  document.getElementById("progressBar").style.width = ((current / total) * 100) + "%";
+  document.getElementById("scoreDisplay").textContent = score;
+  document.getElementById("roundLabel").textContent = "Round " + q.round + " of 3 · " + q.roundName;
+  document.getElementById("qCounter").textContent = "Question " + (current + 1) + " of " + total;
+  document.getElementById("qLabel").textContent = q.label;
+  document.getElementById("feedback").style.display = "none";
+  document.getElementById("nextBtn").style.display = "none";
+  answered = false;
+
+  // Question text
+  const qText = document.getElementById("questionText");
+  if (q.type === "binary") {
+    qText.innerHTML = '<div class="force-name">' + q.text + '</div>';
+  } else {
+    qText.textContent = q.text;
+  }
+
+  // Options
+  const container = document.getElementById("optionsContainer");
+  container.className = "options" + (q.type === "binary" ? " binary-layout" : "");
+  container.innerHTML = "";
+
+  q.options.forEach(function(opt, i) {
+    const btn = document.createElement("button");
+    btn.className = "option-btn" + (q.type === "binary" ? " binary" : "");
+    btn.onclick = function() { selectAnswer(i); };
+
+    if (q.type !== "binary") {
+      const letter = document.createElement("span");
+      letter.className = "opt-letter";
+      letter.textContent = LETTERS[i];
+      btn.appendChild(letter);
+    }
+
+    const text = document.createElement("span");
+    text.textContent = opt;
+    btn.appendChild(text);
+    container.appendChild(btn);
+  });
+}
+
+function selectAnswer(idx) {
+  if (answered) return;
+  answered = true;
+
+  const q = QUESTIONS[current];
+  const buttons = document.querySelectorAll(".option-btn");
+  const feedback = document.getElementById("feedback");
+
+  buttons.forEach(function(btn) { btn.disabled = true; });
+
+  if (idx === q.answer) {
+    score++;
+    roundScores[q.round - 1]++;
+    buttons[idx].classList.add("correct");
+    feedback.className = "feedback correct";
+    feedback.textContent = "✓ Correct! " + q.explanation;
+  } else {
+    buttons[idx].classList.add("incorrect");
+    buttons[q.answer].classList.add("reveal");
+    feedback.className = "feedback incorrect";
+    feedback.textContent = "✗ Not quite. " + q.explanation;
+  }
+
+  document.getElementById("scoreDisplay").textContent = score;
+  feedback.style.display = "block";
+  document.getElementById("nextBtn").style.display = "block";
+  document.getElementById("nextBtn").textContent = current < QUESTIONS.length - 1 ? "Next →" : "See Results →";
+}
+
+function nextQuestion() {
+  current++;
+  if (current >= QUESTIONS.length) {
+    showResults();
+  } else {
+    render();
+  }
+}
+
+function showResults() {
+  document.getElementById("quizArea").style.display = "none";
+  document.getElementById("progressBar").style.width = "100%";
+
+  const pct = Math.round((score / QUESTIONS.length) * 100);
+  document.getElementById("finalScore").textContent = score;
+  document.getElementById("outOf").textContent = "out of " + QUESTIONS.length + " (" + pct + "%)";
+  document.getElementById("bd1").textContent = roundScores[0] + "/6";
+  document.getElementById("bd2").textContent = roundScores[1] + "/6";
+  document.getElementById("bd3").textContent = roundScores[2] + "/4";
+
+  let msg;
+  if (pct === 100) msg = "Perfect score! 🌟 You've nailed every definition, classification and example. Section 2 is waiting!";
+  else if (pct >= 80)  msg = "Excellent work! 🎉 You've got a strong grip on the basics. A quick review of any misses and you're ready for Section 2.";
+  else if (pct >= 60)  msg = "Good effort! 🌱 You're getting there — try again to lock in any shaky definitions before moving on.";
+  else msg = "Keep going! 💪 These definitions take time to stick. Try again and focus on the ones you missed.";
+
+  document.getElementById("resultMessage").textContent = msg;
+  document.getElementById("resultsArea").style.display = "block";
+}
+
+function restart() {
+  current = 0;
+  score = 0;
+  answered = false;
+  roundScores = [0, 0, 0];
+  document.getElementById("resultsArea").style.display = "none";
+  document.getElementById("quizArea").style.display = "block";
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
